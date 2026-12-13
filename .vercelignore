@@ -1,0 +1,5 @@
+.env.local
+supabase/
+*.log
+index_raw.html
+assets.txt
