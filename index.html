@@ -135,7 +135,41 @@ body{background:linear-gradient(160deg,#fff6ec 0,#f7f7ec 42%,#f4e8e6 100%)}
     <a class="venue-photo-source" href="https://www.anantahotels.com/arawali-ananta-elite-ranakpur/gallery.html" target="_blank" rel="noopener noreferrer">रिसॉर्ट की आधिकारिक फोटो गैलरी</a>
   </div>
 </section>
-</main><script src="/rsvp.js" defer></script><footer class="footer"><strong>Jenny ♥ Priyansh</strong><div>प्यार, परिवार और खुशियों का जश्न ✨</div></footer><script>window.WEDDING_CONFIG={supabaseUrl:"https://kkbwpoozeyytbgdyiqze.supabase.co",supabaseAnonKey:"sb_publishable_jn5DHtKIqEmdTEc-2VzTaA_aqjBo0es"};</script><script>
+</main><script>
+(function(){
+  var form = document.querySelector('#rsvp-form');
+  var submit = document.querySelector('#rsvp-submit');
+  var status = document.querySelector('#rsvp-status');
+  if (!form || !submit || !status) return;
+  var cfg = window.WEDDING_CONFIG || {};
+  var df = new Intl.DateTimeFormat('hi-IN', {day:'numeric', month:'long', timeZone:'Asia/Kolkata'});
+  var tf = new Intl.DateTimeFormat('hi-IN', {hour:'numeric', minute:'2-digit', hour12:true, timeZone:'Asia/Kolkata'});
+  form.addEventListener('submit', async function(event){
+    event.preventDefault();
+    if (submit.disabled) return;
+    var data = Object.fromEntries(new FormData(form));
+    var submissionId = crypto.randomUUID();
+    submit.disabled = true;
+    delete status.dataset.error;
+    status.textContent = 'जानकारी भेज रहे हैं…';
+    try {
+      var response = await fetch(form.action, {
+        method: 'POST',
+        headers: {'Content-Type':'application/json', apikey: cfg.supabaseAnonKey, Authorization: 'Bearer ' + cfg.supabaseAnonKey},
+        body: JSON.stringify(Object.assign({}, data, {submissionId: submissionId})),
+        signal: AbortSignal.timeout(15000)
+      });
+      if (!response.ok) { var err = await response.json(); throw new Error(err.message); }
+      var arrival = new Date(data.arrivalDate + 'T' + data.arrivalTime + ':00+05:30');
+      status.textContent = 'RSVP मिल गया। आप ' + df.format(arrival) + ' को ' + tf.format(arrival) + ' बजे (IST) पहुँचेंगे। धन्यवाद!';
+      form.reset();
+    } catch (error) {
+      status.dataset.error = '';
+      status.textContent = (error && error.message) ? error.message : 'RSVP भेजने में दिक्कत हुई। कृपया दोबारा कोशिश करें।';
+    } finally { submit.disabled = false; }
+  });
+})();
+</script><footer class="footer"><strong>Jenny ♥ Priyansh</strong><div>प्यार, परिवार और खुशियों का जश्न ✨</div></footer><script>window.WEDDING_CONFIG={supabaseUrl:"https://kkbwpoozeyytbgdyiqze.supabase.co",supabaseAnonKey:"sb_publishable_jn5DHtKIqEmdTEc-2VzTaA_aqjBo0es"};</script><script>
 
 const $=id=>document.getElementById(id),cfg=window.WEDDING_CONFIG||{},ready=Boolean(cfg.supabaseUrl&&cfg.supabaseAnonKey),endpoint=()=>cfg.supabaseUrl.replace(/\/$/,'')+'/functions/v1/wedding-poll',headers=()=>({'Content-Type':'application/json','apikey':cfg.supabaseAnonKey,'Authorization':'Bearer '+cfg.supabaseAnonKey});const safe=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const reveal=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');reveal.unobserve(e.target)}}),{threshold:.1});document.querySelectorAll('.reveal').forEach(el=>reveal.observe(el));
 async function api(body){const r=await fetch(endpoint(),{method:'POST',headers:headers(),body:JSON.stringify(body)});let data={};try{data=await r.json()}catch{}if(!r.ok)throw Error(data.error||'सर्वर से संपर्क नहीं हो पाया');return data}
