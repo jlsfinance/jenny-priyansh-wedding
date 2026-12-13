@@ -141,12 +141,12 @@ body{background:linear-gradient(160deg,#fff6ec 0,#f7f7ec 42%,#f4e8e6 100%)}
   var submit = document.querySelector('#rsvp-submit');
   var status = document.querySelector('#rsvp-status');
   if (!form || !submit || !status) return;
-  var cfg = window.WEDDING_CONFIG || {};
   var df = new Intl.DateTimeFormat('hi-IN', {day:'numeric', month:'long', timeZone:'Asia/Kolkata'});
   var tf = new Intl.DateTimeFormat('hi-IN', {hour:'numeric', minute:'2-digit', hour12:true, timeZone:'Asia/Kolkata'});
   form.addEventListener('submit', async function(event){
     event.preventDefault();
     if (submit.disabled) return;
+    var cfg = window.WEDDING_CONFIG || {};
     var data = Object.fromEntries(new FormData(form));
     var submissionId = crypto.randomUUID();
     submit.disabled = true;
